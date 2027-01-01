@@ -1,0 +1,5 @@
+# Fill this file from the blog post before running check.py.
+# One indicator per line. Lines starting with # are ignored.
+# Examples of what belongs here, taken from the official notice or the post:
+# a suspicious IP address, a domain, a file name, a URL path, a user agent string.
+# Delete these comment lines or leave them, they do not affect the search.
