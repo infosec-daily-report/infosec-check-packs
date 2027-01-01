@@ -1,38 +1,138 @@
-# Defensive Check Pack
+# 방어용 점검 팩 틀
 
-Read-only checks for your own systems. Nothing here changes, deletes, uploads, or sends data, and there is no exploit code or payload in this pack.
+이 폴더는 정보보안 데일리 리포트와 InfoSec Daily Report에서 다루는 주제를 직접 확인해 볼 수 있는 방어용 점검 팩의 틀입니다. 새 점검 팩을 만들 때 이 폴더를 복사한 뒤, 블로그 글의 주제에 맞게 지표와 설명을 채워 넣는 방식으로 사용합니다.
 
-## What it checks
+스크립트는 읽기 전용으로 동작합니다. 파일을 바꾸거나 지우지 않고, 자료를 올리거나 외부로 보내지도 않습니다. 공격 코드나 악성 페이로드도 들어 있지 않습니다. 결과를 보고서 파일로 저장하는 옵션을 사용할 때만 지정한 파일에 점검 결과를 씁니다.
 
-1. Log files you name, searched for the indicator strings in indicators.txt
-2. Local accounts, so you can spot one you do not recognize
-3. Listening and established network connections
-4. Optional, your own web address for commonly exposed paths such as .git and .env
+## 구성 파일
 
-A match is a suspicious indicator to review. It is not proof of compromise.
+- check.py: 점검을 수행하는 파이썬 스크립트입니다. 표준 라이브러리만 사용하므로 별도 패키지를 설치할 필요가 없습니다.
+- indicators.txt: 로그에서 찾을 문자열을 한 줄에 하나씩 적는 지표 목록입니다. 빈 줄과 우물 정자로 시작하는 주석 줄은 건너뜁니다.
+- README.md: 이 문서입니다. 점검 팩마다 사용법과 점검 항목과 결과 해석 방법을 자세히 적는 자리입니다.
 
-## How to run
+## 준비하기
 
-Fill indicators.txt from the blog post first, one indicator per line.
+1. 파이썬 3이 설치되어 있는지 확인합니다.
 
-```
-python3 check.py --logs /var/log/app.log /var/log/access.log
-python3 check.py --base-url https://your-own-site.example
-python3 check.py --logs app.log --out report.txt
-```
+`python3 --version`
 
-Run it in a test environment first if you can. Only run the base-url check against assets you own or are authorized to test.
+2. 블로그 글을 읽고, 그 글에서 제시한 지표를 indicators.txt에 적습니다. 한 줄에 지표 하나씩 적고, 설명을 남기고 싶은 줄은 우물 정자로 시작해 주석으로 만듭니다.
 
-## If something shows up
+3. check.py를 열어 어떤 파일을 읽고 어떤 명령을 실행하는지 먼저 확인합니다. 내용을 이해한 뒤에 실행하는 것이 원칙입니다.
 
-1. Preserve the logs and the report before changing anything
-2. Patch or upgrade to the fixed version named in the post
-3. Rotate exposed keys, tokens, and passwords
-4. Block the indicator at your firewall or WAF if your policy allows it
-5. Re-run this check and confirm the indicator is gone
+4. 처음에는 실습 환경에서 먼저 확인하세요. 가상 머신이나 테스트용 컴퓨터에서 동작을 살펴본 뒤, 실제 환경에서 사용하는 것이 안전합니다.
 
-## 한국어 안내
+## 사용법
 
-자기 시스템만 점검하는 읽기 전용 스크립트입니다. 파일을 바꾸거나 지우거나 밖으로 보내지 않고, 익스플로잇 코드도 없습니다.
+### 기본 실행
 
-글에 나온 지표를 indicators.txt에 한 줄씩 넣고, 로그 파일 경로를 넘겨 실행하세요. 결과가 나와도 침해 확정은 아니고, 사람이 확인해야 할 의심 지표입니다. 실습 환경에서 먼저 확인하는 것을 권합니다.
+옵션 없이 실행하면 로컬 계정 목록과 네트워크 연결 상태를 확인합니다.
+
+`python3 check.py`
+
+### 로그 파일에서 지표 찾기
+
+점검하고 싶은 로그 파일 경로를 지정합니다. 여러 파일을 한 번에 지정할 수 있습니다.
+
+`python3 check.py --logs /var/log/auth.log /var/log/syslog`
+
+지표 목록 파일을 다른 이름으로 준비했다면 그 경로를 지정할 수 있습니다.
+
+`python3 check.py --logs /var/log/auth.log --indicators my-indicators.txt`
+
+### 본인 웹사이트의 노출 경로 확인
+
+본인이 운영하거나 점검 허가를 받은 사이트의 주소를 지정합니다.
+
+`python3 check.py --base-url https://your-own-site.example`
+
+### 결과 보고서 저장
+
+점검 결과를 텍스트 파일로 저장해 기록으로 남길 수 있습니다.
+
+`python3 check.py --logs /var/log/auth.log --out report.txt`
+
+여러 옵션을 함께 사용할 수도 있습니다.
+
+`python3 check.py --logs /var/log/auth.log --base-url https://your-own-site.example --out report.txt`
+
+### 도움말 보기
+
+사용할 수 있는 옵션을 확인합니다.
+
+`python3 check.py --help`
+
+## 점검 항목
+
+### 1. 로그 지표 검색
+
+indicators.txt에 적힌 문자열이 지정한 로그 파일 안에 나타나는지 찾습니다. 비교할 때 대소문자를 구분하지 않으며, 줄 안에 지표가 부분 문자열로 포함되어 있으면 일치한 것으로 봅니다.
+
+- 일치한 줄은 파일 이름과 함께 출력됩니다.
+- 파일마다 최대 50개까지만 보여 주므로, 결과가 너무 많을 때는 지표를 더 구체적으로 다듬어 다시 실행하세요.
+- 긴 줄은 앞부분만 잘라서 보여 줍니다.
+- 읽을 수 없는 파일이 있으면 오류 내용을 표시하고 다음 점검으로 넘어갑니다.
+
+일치한 줄이 나왔다는 것은 살펴볼 가치가 있는 징후가 있다는 뜻입니다. 정상적인 접속 기록이나 업무용 프로그램의 흔적이 지표와 겹칠 수도 있으므로, 앞뒤 맥락과 시간대를 함께 확인하세요.
+
+### 2. 로컬 계정 확인
+
+시스템 계정 목록에서 사용자 번호가 1000 이상인 일반 계정을 이름과 번호와 홈 디렉터리와 함께 보여 줍니다. nobody 계정은 제외합니다.
+
+- 본인이 만든 계정과 조직에서 관리하는 계정만 있는지 확인하세요.
+- 모르는 계정이 보이면 언제 만들어졌는지, 어떤 권한을 가졌는지 확인하세요.
+- 계정 정보를 읽을 수 없는 환경에서는 그 사실을 표시합니다.
+
+### 3. 네트워크 연결 확인
+
+현재 열려 있는 소켓과 연결 상태를 보여 줍니다. 시스템에 설치된 도구에 따라 사용하는 명령이 달라지며, 결과를 최대 80줄까지 출력합니다.
+
+- 모르는 포트가 외부에 열려 있지 않은지 확인하세요.
+- 낯선 외부 주소와 연결이 맺어져 있지 않은지 확인하세요.
+- 정상적인 서비스와 업데이트 프로그램도 연결을 만들 수 있으므로, 프로세스와 서비스 이름을 함께 살펴보세요.
+
+### 4. 웹사이트 노출 경로 확인
+
+본인 사이트에 아래 경로들을 요청하고 응답 코드를 확인합니다. 요청 방식은 본문 없이 머리글만 받는 방식입니다.
+
+- /.git/HEAD
+- /.git/config
+- /.env
+- /backup.zip
+- /backup.sql
+- /config.php.bak
+- /wp-config.php.bak
+- /.svn/entries
+- /server-status
+- /phpinfo.php
+
+응답 코드가 200이면 검토가 필요하다는 표시와 함께 출력됩니다. 버전 관리 정보나 환경 설정 파일이나 백업 파일이 공개되어 있으면 민감한 정보가 새어 나갈 수 있으므로, 웹 서버 설정에서 해당 경로를 막고 파일 위치를 옮기는 조치가 필요합니다. 응답이 없거나 오류가 나면 그 사실이 함께 표시됩니다.
+
+이 점검은 본인이 운영하거나 점검 허가를 받은 사이트에만 사용하세요.
+
+## 결과 해석 방법
+
+- 징후가 발견된 경우: 어떤 항목에서 무엇이 걸렸는지 확인하고, 블로그 글의 설명과 공식 자료를 참고해 실제 문제인지 판단합니다. 로그라면 발생 시간과 접속 주체와 전후 기록을 함께 봅니다.
+- 징후가 발견되지 않은 경우: 이번 지표와 비교해서는 흔적이 없었다는 뜻입니다. 시스템이 완전히 안전하다는 보장은 아니므로, 평소의 업데이트와 계정 관리와 백업을 계속 유지하세요.
+- 판단이 어려운 경우: 결과를 보고서 파일로 저장해 두고, 소속 조직의 보안 담당자나 전문 기관에 도움을 요청하세요.
+
+## 주의 사항
+
+- 이 점검 팩은 방어와 학습을 위한 것입니다. 본인이 관리하는 시스템이나 허가받은 환경에서만 사용하세요.
+- 운영 환경에 바로 적용하지 말고, 실습 환경에서 먼저 확인하세요.
+- 스크립트는 읽기 전용이지만, 실행 전에 코드를 직접 읽어 보는 습관이 중요합니다.
+- 지표 목록에 개인정보나 비밀 값을 적어 넣지 마세요. 지표 파일이 공유될 수 있다는 점을 기억하세요.
+- 보고서 파일에는 계정 이름과 연결 정보와 로그 일부가 담길 수 있습니다. 보고서를 공유할 때는 민감한 내용이 없는지 먼저 확인하세요.
+
+## 새 점검 팩을 만들 때
+
+1. 이 폴더를 복사해 주제를 알 수 있는 이름으로 바꿉니다.
+2. indicators.txt에 블로그 글에서 제시한 지표를 채웁니다.
+3. 이 README의 제목과 점검 항목 설명을 주제에 맞게 고칩니다.
+4. 실습 환경에서 실행해 결과가 기대와 같은지 확인합니다.
+5. 블로그 글 주소와 점검 방법을 함께 적어, 읽는 사람이 글과 스크립트를 오가며 이해할 수 있게 합니다.
+
+## 블로그
+
+- 한국어 블로그 정보보안 데일리 리포트: https://infosec-daily-report-kr.blogspot.com
+- 영어 블로그 InfoSec Daily Report: https://infosec-daily-report.blogspot.com
