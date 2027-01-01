@@ -43,7 +43,7 @@
 
 6. 본인이 운영하는 웹사이트에서 민감한 경로가 노출되어 있는지 확인하려면 사이트 주소를 지정합니다.
 
-`python3 check.py --site https://example.com`
+`python3 check.py --base-url https://your-own-site.example`
 
 7. 결과를 파일로 저장하려면 보고서 파일 이름을 지정합니다.
 
